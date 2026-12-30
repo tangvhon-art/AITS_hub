@@ -283,7 +283,7 @@ class ResourceRouter:
                 payload = data
                 if self.create_schema is not None:
                     payload = self.create_schema.model_validate(data)
-                extra = None
+                extra = {}
                 if self.before_create:
                     extra = self.before_create(db, payload, current_user, request) or {}
                 obj = crud.create(db, payload, None, current_user.id, **extra)
@@ -317,7 +317,7 @@ class ResourceRouter:
                 payload = data
                 if self.update_schema is not None:
                     payload = self.update_schema.model_validate(data)
-                extra = None
+                extra = {}
                 if self.before_update:
                     extra = self.before_update(db, obj, payload, current_user, request) or {}
                 obj = crud.update(db, item_id, payload, None, **extra)
@@ -387,7 +387,7 @@ class ResourceRouter:
                 payload = data
                 if self.create_schema is not None:
                     payload = self.create_schema.model_validate(data)
-                extra = None
+                extra = {}
                 if self.before_create:
                     extra = self.before_create(db, payload, current_user, request) or {}
                 obj = crud.create(db, payload, project_id, current_user.id, **extra)
@@ -425,7 +425,7 @@ class ResourceRouter:
                 payload = data
                 if self.update_schema is not None:
                     payload = self.update_schema.model_validate(data)
-                extra = None
+                extra = {}
                 if self.before_update:
                     extra = self.before_update(db, obj, payload, current_user, request) or {}
                 obj = crud.update(db, item_id, payload, project_id, **extra)

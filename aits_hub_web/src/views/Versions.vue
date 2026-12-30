@@ -88,17 +88,17 @@
       <a-row :gutter="16">
         <a-col :span="8">
           <a-form-item label="开始时间">
-            <a-date-picker v-model:value="formData.start_date" style="width: 100%" />
+            <a-date-picker v-model:value="formData.start_date" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" />
           </a-form-item>
         </a-col>
         <a-col :span="8">
           <a-form-item label="结束时间">
-            <a-date-picker v-model:value="formData.end_date" style="width: 100%" />
+            <a-date-picker v-model:value="formData.end_date" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" />
           </a-form-item>
         </a-col>
         <a-col :span="8">
           <a-form-item label="发布时间">
-            <a-date-picker v-model:value="formData.released_at" show-time style="width: 100%" />
+            <a-date-picker v-model:value="formData.released_at" show-time value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" />
           </a-form-item>
         </a-col>
       </a-row>
