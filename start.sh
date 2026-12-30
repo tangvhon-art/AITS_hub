@@ -302,7 +302,7 @@ if [ "$START_CELERY" = true ]; then
     cd "$SCRIPT_DIR"
 
     # 等待 Worker 就绪
-    echo "    等待 Worker 就绪..."
+    echo "    等待 Worker 就绪..." 
     sleep 3
     WORKER_READY=false
     for i in $(seq 1 10); do
