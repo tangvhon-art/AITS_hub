@@ -108,7 +108,7 @@ def agent_task_monitor(
     # agent_type -> 队列映射（与 celery_app.py 任务队列划分对齐）
     AGENT_TYPE_QUEUE = {
         # ai 队列（AI 生成类）
-        "case_generator": "ai", "case_reviewer": "ai", "case_optimizer": "ai",
+        "case_generator": "ai", "case_reviewer": "ai", "case_optimizer": "ai", "feature_splitter": "ai",
         "requirement_generator": "ai", "api_case_generator": "ai", "api_doc_generator": "ai",
         "knowledge_processor": "ai", "report_generator": "ai", "script_generator": "ai",
         "script_fixer": "ai", "defect_analyzer": "ai", "bdd_generator": "ai",

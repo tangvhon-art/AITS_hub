@@ -148,6 +148,7 @@ class FeatureSplitterAgent(BaseAgent):
             messages=messages,
             preferred_config_id=self.llm_config_id,
             temperature=temperature,
+            max_retries=1,  # 每个候选模型只尝试一次，超时后尽快切换到备用模型
         )
         return response, token_usage, config_id
 

@@ -359,6 +359,9 @@ class LLMFactory:
                     llm = self.get_llm_from_config(
                         self._build_config_params(config, temperature, max_tokens)
                     )
+                    # 外层已按配置重试并降级，关闭客户端内部默认重试，避免单次超时叠加成 6 倍时长
+                    if hasattr(llm, "max_retries"):
+                        llm.max_retries = 0
                     response = llm.invoke(messages)
                     usage = self._extract_token_usage(response)
 

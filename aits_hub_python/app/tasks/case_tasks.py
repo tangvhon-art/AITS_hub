@@ -76,6 +76,28 @@ class SplitFeaturesTask(BaseTask):
                 )
                 # fall through 到 local 逻辑
 
+        # 本地执行同样落库 AgentTask，否则任务监控（Worker 池统计/最近任务）看不到该任务
+        task = AgentTask(
+            project_id=req.project_id,
+            agent_type="feature_splitter",
+            status="pending",
+            backend="local",
+            llm_config_id=llm_config_id,
+            input_params={
+                "requirement_id": requirement_id,
+                "requirement_title": req.title or "",
+            },
+            created_by=req.created_by,
+        )
+        db.add(task)
+        db.commit()
+        db.refresh(task)
+        self._agent_task_id = task.id
+
+        if not mark_running(db, task):
+            db.commit()
+            return {"status": "aborted", "reason": "cancelled", "task_id": task.id}
+
         req.feature_split_status = "splitting"
         db.commit()
 
@@ -85,9 +107,10 @@ class SplitFeaturesTask(BaseTask):
 
         if not modules:
             req.feature_split_status = "failed"
+            finalize_agent_task(db, task, "failed", "功能点拆分结果为空")
             db.commit()
             logger.warning(f"功能点拆分结果为空: requirement_id={requirement_id}")
-            return {"status": "failed", "reason": "empty_modules", "project_id": req.project_id, "source_name": req.title}
+            return {"status": "failed", "reason": "empty_modules", "task_id": task.id, "project_id": req.project_id, "source_name": req.title}
 
         # 软删除旧功能点
         db.query(RequirementFeature).filter(
@@ -115,12 +138,21 @@ class SplitFeaturesTask(BaseTask):
                 feature_count += 1
 
         req.feature_split_status = "split"
+        task.output_result = {
+            "requirement_id": requirement_id,
+            "module_count": len(modules),
+            "feature_count": feature_count,
+        }
+        task.llm_config_id = result.get("llm_config_id") or task.llm_config_id
+        task.token_usage = result.get("token_usage", {})
+        finalize_agent_task(db, task, "success")
         db.commit()
 
         logger.info(f"功能点拆分完成: requirement_id={requirement_id}, 模块={len(modules)}, 功能点={feature_count}")
 
         return {
             "status": "success",
+            "task_id": task.id,
             "project_id": req.project_id,
             "source_name": req.title,
             "module_count": len(modules),
@@ -150,7 +182,11 @@ class SplitFeaturesTask(BaseTask):
             req = db.query(TestRequirement).filter(TestRequirement.id == requirement_id).first()
             if req:
                 req.feature_split_status = "failed"
-                db.commit()
+            agent_task_id = getattr(self, "_agent_task_id", None)
+            if agent_task_id:
+                agent_task = db.query(AgentTask).filter(AgentTask.id == agent_task_id).first()
+                finalize_agent_task(db, agent_task, "failed", str(error))
+            db.commit()
         except Exception:
             pass
 

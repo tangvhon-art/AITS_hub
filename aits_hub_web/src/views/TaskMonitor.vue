@@ -307,7 +307,7 @@ let refreshTimer: number | null = null
 // Agent 类型中文
 const AGENT_TYPE_TEXT: Record<string, string> = {
   case_generator: '用例生成', case_reviewer: '用例评审', case_optimizer: '用例优化',
-  requirement_generator: '需求生成', api_case_generator: '接口用例生成', api_doc_generator: '接口文档生成',
+  requirement_generator: '需求生成', feature_splitter: '功能点拆分', api_case_generator: '接口用例生成', api_doc_generator: '接口文档生成',
   ui_execution: 'UI执行', defect_analyzer: '缺陷分析', report_generator: '报告生成',
   bdd_generator: 'BDD生成', script_generator: '脚本生成', script_fixer: '脚本修复',
   knowledge_processor: '知识库处理', supervisor: 'Supervisor', notification: '通知',
