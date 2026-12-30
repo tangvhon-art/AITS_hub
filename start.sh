@@ -304,6 +304,7 @@ if [ "$START_CELERY" = true ]; then
     # 等待 Worker 就绪
     echo "    等待 Worker 就绪..." 
     sleep 3
+
     WORKER_READY=false
     for i in $(seq 1 10); do
         if cd "$SCRIPT_DIR/aits_hub_python" && ./venv/bin/celery -A app.celery_app.celery_app inspect ping -d "ai-worker@$(hostname)" > /dev/null 2>&1; then
